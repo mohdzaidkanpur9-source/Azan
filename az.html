@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic Prayer Times</title>
+    <style>
+        :root {
+            --primary-color: #1e88e5;
+            --secondary-color: #0d47a1;
+            --text-color: #333;
+            --light-color: #f5f5f5;
+            --highlight-color: #ffc107;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .location-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            align-self: flex-end;
+        }
+        
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .prayer-times {
+            margin-top: 30px;
+        }
+        
+        .date-display {
+            text-align: center;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        .hijri-date {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #666;
+        }
+        
+        .times-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .prayer-card {
+            background-color: var(--light-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .prayer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .prayer-card.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .prayer-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .prayer-time {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .method-info {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .times-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Islamic Prayer Times</h1>
+            <p class="subtitle">Accurate Salah/Azan times for your location</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="location-form">
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <input type="text" id="city" placeholder="Enter city name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="country">Country</label>
+                    <input type="text" id="country" placeholder="Enter country name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="method">Calculation Method</label>
+                    <select id="method">
+                        <option value="0">Shia Ithna-Ansari</option>
+                        <option value="1">University of Islamic Sciences, Karachi</option>
+                        <option value="2">Islamic Society of North America</option>
+                        <option value="3">Muslim World League</option>
+                        <option value="4">Umm Al-Qura University, Makkah</option>
+                        <option value="5">Egyptian General Authority of Survey</option>
+                        <option value="7">Institute of Geophysics, University of Tehran</option>
+                    </select>
+                </div>
+                
+                <button id="get-times">Get Prayer Times</button>
+            </div>
+            
+            <div class="prayer-times" id="prayer-times">
+                <div class="date-display" id="date-display"></div>
+                <div class="hijri-date" id="hijri-date"></div>
+                
+                <div class="times-grid" id="times-grid">
+                    <!-- Prayer times will be inserted here by JavaScript -->
+                </div>
+                
+                <div class="method-info" id="method-info"></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Prayer times are calculated based on your location and selected calculation method.</p>
+            <p>© <span id="current-year"></span> Islamic Prayer Times</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current year in footer
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            
+            // Get user's location automatically if they allow
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        getCityCountry(position.coords.latitude, position.coords.longitude);
+                    },
+                    function(error) {
+                        console.log("Geolocation error:", error);
+                        // Default to Makkah if location access is denied
+                        document.getElementById('city').value = 'Makkah';
+                        document.getElementById('country').value = 'Saudi Arabia';
+                    }
+                );
+            }
+            
+            // Add event listener to the button
+            document.getElementById('get-times').addEventListener('click', getPrayerTimes);
+            
+            // Also allow pressing Enter in input fields
+            document.getElementById('city').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') getPrayerTimes();
+            });
+            
+            document.getElementById('country').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') getPrayerTimes();
+            });
+            
+            // Initially hide prayer times section
+            document.getElementById('prayer-times').style.display = 'none';
+        });
+        
+        function getCityCountry(lat, lon) {
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
+                .then(response => response.json())
+                .then(data => {
+                    const city = data.address.city || data.address.town || data.address.village || '';
+                    const country = data.address.country || '';
+                    document.getElementById('city').value = city;
+                    document.getElementById('country').value = country;
+                    
+                    // Automatically get prayer times if we have both city and country
+                    if (city && country) {
+                        getPrayerTimes();
+                    }
+                })
+                .catch(error => {
+                    console.log("Error getting location:", error);
+                });
+        }
+        
+        function getPrayerTimes() {
+            const city = document.getElementById('city').value.trim();
+            const country = document.getElementById('country').value.trim();
+            const method = document.getElementById('method').value;
+            
+            if (!city || !country) {
+                alert('Please enter both city and country');
+                return;
+            }
+            
+            // Show loading state
+            const timesGrid = document.getElementById('times-grid');
+            timesGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:20px;">Loading prayer times...</div>';
+            document.getElementById('prayer-times').style.display = 'block';
+            
+            // Get coordinates for the city
+            fetch(`https://nominatim.openstreetmap.org/search?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&format=json`)
+                .then(response => response.json())
+                .then(locationData => {
+                    if (locationData.length === 0) {
+                        throw new Error('Location not found');
+                    }
+                    
+                    const lat = locationData[0].lat;
+                    const lon = locationData[0].lon;
+                    
+                    // Get today's date
+                    const now = new Date();
+                    const dateStr = `${now.getDate()}-${now.getMonth() + 1}-${now.getFullYear()}`;
+                    
+                    // Get prayer times from Aladhan API
+                    return fetch(`https://api.aladhan.com/v1/timings/${dateStr}?latitude=${lat}&longitude=${lon}&method=${method}`)
+                        .then(response => response.json());
+                })
+                .then(data => {
+                    if (data.code !== 200) {
+                        throw new Error(data.data);
+                    }
+                    
+                    displayPrayerTimes(data.data);
+                })
+                .catch(error => {
+                    console.log("Error:", error);
+                    timesGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; color:red;">Error: ${error.message}</div>`;
+                });
+        }
+        
+        function displayPrayerTimes(data) {
+            const timings = data.timings;
+            const date = data.date;
+            const meta = data.meta;
+            
+            // Display Gregorian and Hijri dates
+            document.getElementById('date-display').textContent = 
+                `${date.gregorian.weekday.en}, ${date.gregorian.day} ${date.gregorian.month.en} ${date.gregorian.year}`;
+            
+            document.getElementById('hijri-date').textContent = 
+                `Hijri: ${date.hijri.day} ${date.hijri.month.en} ${date.hijri.year} AH`;
+            
+            // Display prayer times
+            const timesGrid = document.getElementById('times-grid');
+            timesGrid.innerHTML = '';
+            
+            const prayerNames = {
+                'Fajr': 'Fajr',
+                'Sunrise': 'Sunrise',
+                'Dhuhr': 'Dhuhr',
+                'Asr': 'Asr',
+                'Sunset': 'Sunset',
+                'Maghrib': 'Maghrib',
+                'Isha': 'Isha',
+                'Imsak': 'Imsak',
+                'Midnight': 'Midnight'
+            };
+            
+            // Determine current prayer time
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            let currentPrayer = null;
+            let nextPrayer = null;
+            
+            const prayerTimes = [];
+            for (const [key, value] of Object.entries(timings)) {
+                if (prayerNames[key]) {
+                    const [hours, minutes] = value.split(':').map(Number);
+                    const totalMinutes = hours * 60 + minutes;
+                    prayerTimes.push({
+                        name: key,
+                        displayName: prayerNames[key],
+                        time: value,
+                        totalMinutes: totalMinutes
+                    });
+                }
+            }
+            
+            // Sort prayers by time
+            prayerTimes.sort((a, b) => a.totalMinutes - b.totalMinutes);
+            
+            // Find current and next prayer
+            for (let i = 0; i < prayerTimes.length; i++) {
+                if (prayerTimes[i].totalMinutes > currentTime) {
+                    nextPrayer = prayerTimes[i];
+                    if (i > 0) {
+                        currentPrayer = prayerTimes[i - 1];
+                    } else {
+                        // Before Fajr, the last prayer of previous day is Isha
+                        currentPrayer = prayerTimes[prayerTimes.length - 1];
+                    }
+                    break;
+                }
+            }
+            
+            // If no next prayer found (after last prayer of the day), next is Fajr of next day
+            if (!nextPrayer) {
+                currentPrayer = prayerTimes[prayerTimes.length - 1];
+                nextPrayer = prayerTimes[0];
+            }
+            
+            // Display each prayer time
+            prayerTimes.forEach(prayer => {
+                const card = document.createElement('div');
+                card.className = 'prayer-card';
+                if (prayer.name === currentPrayer.name) {
+                    card.classList.add('active');
+                }
+                
+                card.innerHTML = `
+                    <div class="prayer-name">${prayer.displayName}</div>
+                    <div class="prayer-time">${prayer.time}</div>
+                `;
+                
+                timesGrid.appendChild(card);
+            });
+            
+            // Display calculation method info
+            document.getElementById('method-info').innerHTML = `
+                <strong>Calculation Method:</strong> ${meta.method.name} (${meta.method.params ? 
+                    Object.entries(meta.method.params).map(([k, v]) => `${k}: ${v}`).join(', ') : 'Default parameters'})
+            `;
+        }
+    </script>
+<script>
+    function shareApp() {
+        if (navigator.share) {
+            navigator.share({
+                title: 'Islamic Prayer Times',
+                text: 'Check out this Islamic Prayer Times app',
+                url: window.location.href
+            })
+            .catch(error => console.log('Error sharing:', error));
+        } else {
+            // Fallback for browsers that don't support Web Share API
+            const shareUrl = `${window.location.href}`;
+            alert(`Share this link: ${shareUrl}`);
+            // Or copy to clipboard
+            navigator.clipboard.writeText(shareUrl)
+                .then(() => alert('Link copied to clipboard!'))
+                .catch(err => console.error('Could not copy text: ', err));
+        }
+    }
+</script>
+
+<button onclick="shareApp()" style="
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    cursor: pointer;
+    z-index: 1000;
+">↗</button>
+</body>
+</html>
